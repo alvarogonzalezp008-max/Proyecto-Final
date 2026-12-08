@@ -57,4 +57,5 @@ class Tablero:
         self.__fallos = 0
         self.__tiempo_restante = DURACION_SERVICIO * FPS
         self.__pedidos = []
-        
+
+    
