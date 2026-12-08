@@ -58,4 +58,11 @@ class Tablero:
         self.__tiempo_restante = DURACION_SERVICIO * FPS
         self.__pedidos = []
 
+<<<<<<< HEAD
     
+=======
+
+
+        
+        
+>>>>>>> f98f3ddca2c32d91e38b71f169ea4c64d6f16d4e
