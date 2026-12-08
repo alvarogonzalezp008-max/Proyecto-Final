@@ -60,5 +60,5 @@ class Tablero:
 
 
 
-        #fghjkldgfdfghjkfdvjvcdgvbfjkvfvffr
+        
         
