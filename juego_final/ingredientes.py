@@ -5,3 +5,4 @@ class Ingredientes:
 
     def __str__(self):
         return f"{self.cantidad} de {self.nombre}"
+    #ggnntdh
