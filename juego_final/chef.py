@@ -47,7 +47,7 @@ class Chef:
         if not isinstance(valor, int):
             raise TypeError("El numero debe ser un entero.")
         if valor not in (1, 2):
-            raise ValueError("El numerodel chef debe ser 1 o 2.")
+            raise ValueError("El numero del chef debe ser 1 o 2.")
         self.__numero = valor
 
     @property
