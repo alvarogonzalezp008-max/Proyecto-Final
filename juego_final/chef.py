@@ -9,6 +9,7 @@ from constantes import (
     SPRITE_CHEF2_ARRIBA,
     SPRITE_CHEF2_DER,
     SPRITE_CHEF2_IZQ,
+    VELOCIDAD_CHEF,
 )
 
 
@@ -105,3 +106,36 @@ class Chef:
 
     def dibujar(self):
         pyxel.blt(self.__x, self.__y, *self.__sprite, 0)
+
+
+    def mover(self, direccion: str, puede_avanzar: bool = True):
+        self.direccion = direccion
+        self.sprite = self.__sprites[self.__direccion]
+        if puede_avanzar:
+            if self.__direccion == "arriba":
+                self.y -= VELOCIDAD_CHEF
+            elif self.__direccion == "abajo":
+                self.y += VELOCIDAD_CHEF
+            elif self.__direccion == "izquierda":
+                self.x -= VELOCIDAD_CHEF
+            elif self.__direccion == "derecha":
+                self.x += VELOCIDAD_CHEF
+         
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        """Actualiza la orientacion del chef y lo desplaza si no hay obstaculo."""
+        # 1. Guarda la nueva direccion usando la propiedad (self.direccion = ...)
+        #    para que pase por tu setter y compruebe que es valida.
+
+        # 2. Actualiza self.sprite buscando la nueva direccion en tu diccionario self.__sprites.
+
+        # 3. Si puede_avanzar es True, suma o resta VELOCIDAD_CHEF a self.x o self.y
+        #    segun si direccion es "arriba", "abajo", "izquierda" o "derecha".
+        #    (Recuerda: en pantalla, subir resta en Y y bajar suma en Y).
