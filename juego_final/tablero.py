@@ -1,3 +1,4 @@
+"""Modulo que define la clase Tablero para gestionar la logica y el dibujado de Service Rush."""
 import pyxel
 
 from constantes import(
@@ -26,6 +27,7 @@ from chef import Chef
 from estacion import Estacion
 
 class Tablero:
+    """ Gestiona el motor Pyxel, el escenario, los dos chefs, los pedidos y el relor."""
     def __init__(self):
         pyxel.init(
             ANCHO_PANTALLA,
@@ -58,11 +60,50 @@ class Tablero:
         self.__tiempo_restante = DURACION_SERVICIO * FPS
         self.__pedidos = []
 
-<<<<<<< HEAD
-    
-=======
+    def __crear_estaciones(self) -> list:
+        """Recorre MAPA_COCINA e instancia una Estacion por cada casilla fija."""
+        estaciones = []
+        for fila in range(FILAS):
+            for columna in range(COLUMNAS):
+                tipo= MAPA_COCINA[fila][columna]
+                if tipo != SUELO:
+                    estaciones.append(Estacion(fila, columna, tipo))
+        return estaciones
+
+    def iniciar(self):
+        pyxel.run(self.update, self.draw)
+
+    def update(self):
+        pass
+
+    def draw(self):
+        pyxel.cls(0)
+        self.__dibujar_marcador()
+        self.__dibujar_suelo()
+
+        for estacion in self.__estaciones:
+            estacion.dibujar()
+        self.__chef1.dibujar()
+        self.__chef2.dibujar()
 
 
-        
-        
->>>>>>> f98f3ddca2c32d91e38b71f169ea4c64d6f16d4e
+    def __dibujar_suelo(self):
+        for fila in range(FILAS):
+            for columna in range(COLUMNAS):
+                x= columna * TAMANO_CASILLA
+                y= ALTO_MARCADOR + fila * TAMANO_CASILLA
+                if (fila + columna) % 2 == 0:
+                    sprite= SPRITE_SUELO_1
+                else:
+                    sprite= SPRITE_SUELO_2
+                pyxel.blt(x, y, *sprite)
+
+    def __dibujar_marcador(self):
+        pyxel.rect(0,0, ANCHO_PANTALLA, ALTO_MARCADOR, 1)
+        segundos = self.__tiempo_restante // FPS
+        minutos = segundos // 60
+        resto_segundos = segundos % 60
+        pyxel.text(4, 4, f"PTS:{self.__puntuacion}", 7)
+        pyxel.text(4,14, f"FALLOS:{self.__fallos}", 8)
+        pyxel.text(4,24, f"{minutos:02d}:{resto_segundos:02d}", 10)
+

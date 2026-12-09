@@ -35,7 +35,7 @@ from constantes import (
 
 
 class Estacion:
-    def __init(self, fila: int, columna: int, tipo: str):
+    def __init__(self, fila: int, columna: int, tipo: str):
         self.fila = fila
         self.columna = columna
         self.tipo = tipo
