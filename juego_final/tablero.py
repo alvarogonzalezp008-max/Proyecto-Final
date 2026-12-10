@@ -159,8 +159,20 @@ class Tablero:
             return False
 
         esquinas = [
-            
+            (nueva_x, nueva_y),
+            (nueva_x + TAMANO_CASILLA - 1, nueva_y),
+            (nueva_x, nueva_y + TAMANO_CASILLA - 1),
+            (nueva_x + TAMANO_CASILLA - 1, nueva_y + TAMANO_CASILLA - 1)
+
         ]
+
+        for cx, cy in esquinas:
+            fila = (cy - ALTO_MARCADOR) // TAMANO_CASILLA
+            columna = cx // TAMANO_CASILLA
+            if MAPA_COCINA[fila][columna] != SUELO:
+                return False
+        return True
+    
 
 
 
