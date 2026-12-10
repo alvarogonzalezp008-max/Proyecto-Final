@@ -20,8 +20,10 @@ ANCHO_PANTALLA,
     SUELO,
     SPRITE_SUELO_1,
     SPRITE_SUELO_2,
-    MAPA_COCINA
-)
+    MAPA_COCINA,
+    VELOCIDAD_CHEF,
+    
+    )
 
 from chef import Chef
 from estacion import Estacion
@@ -74,7 +76,7 @@ class Tablero:
         pyxel.run(self.update, self.draw)
 
     def update(self):
-        pass
+        self.__actualizar_movimiento()
 
     def draw(self):
         pyxel.cls(0)
@@ -90,12 +92,12 @@ class Tablero:
     def __dibujar_suelo(self):
         for fila in range(FILAS):
             for columna in range(COLUMNAS):
-                x= columna * TAMANO_CASILLA
-                y= ALTO_MARCADOR + fila * TAMANO_CASILLA
+                x = columna * TAMANO_CASILLA
+                y = ALTO_MARCADOR + fila * TAMANO_CASILLA
                 if (fila + columna) % 2 == 0:
-                    sprite= SPRITE_SUELO_1
+                    sprite = SPRITE_SUELO_1
                 else:
-                    sprite= SPRITE_SUELO_2
+                    sprite = SPRITE_SUELO_2
                 pyxel.blt(x, y, *sprite)
 
     def __dibujar_marcador(self):
@@ -106,4 +108,59 @@ class Tablero:
         pyxel.text(4, 4, f"PTS:{self.__puntuacion}", 7)
         pyxel.text(4,14, f"FALLOS:{self.__fallos}", 8)
         pyxel.text(4,24, f"{minutos:02d}:{resto_segundos:02d}", 10)
+
+    def __actualizar_movimiento(self):
+        """Lee el teclado para ambos chefs y gestiona sus movimientos"""
+        direccion1 = None
+        if pyxel.btn(pyxel.KEY_W):
+            direccion1 = "arriba"
+        elif pyxel.btn(pyxel.KEY_S):
+            direccion1 = "abajo"
+        elif pyxel.btn(pyxel.KEY_A):
+            direccion1 = "izquierda"
+        elif pyxel.btn(pyxel.KEY_D):
+            direccion1 = "derecha"
+
+        if direccion1 is not None:
+            puede1 = self.__puede_moverse(self.__chef1, direccion1)
+            self.__chef1.mover(direccion1, puede1)
+
+        direccion2 = None
+
+        if pyxel.btn(pyxel.KEY_UP):
+            direccion2 = "arriba"
+        elif pyxel.btn(pyxel.KEY_DOWN):
+            direccion2 = "abajo"
+        elif pyxel.btn(pyxel.KEY_LEFT):
+            direccion2 = "izquierda"
+        elif pyxel.btn(pyxel.KEY_RIGHT):
+            direccion2 = "derecha"
+
+        if direccion2 is not None:
+            puede2 = self.__puede_moverse(self.__chef2, direccion2)
+            self.__chef2.mover(direccion2, puede2)
+
+
+    def __puede_moverse(self, chef, direccion: str)-> bool:
+        """Comprueba que el chef puede avanzar en cualquier direccion sin chocar"""
+        desplazamientos = {
+            "arriba" : (0, -1),
+            "abajo" : (0, 1),
+            "izquierda" : (-1, 0),
+            "derecha" : (1, 0),
+        }
+
+        dx = desplazamientos[direccion][0]
+        dy = desplazamientos[direccion][1]
+        nueva_x = chef.x + dx * VELOCIDAD_CHEF
+        nueva_y = chef.y + dy * VELOCIDAD_CHEF
+
+        if (nueva_x < 0 or nueva_x > ANCHO_PANTALLA - TAMANO_CASILLA or nueva_y < ALTO_MARCADOR or nueva_y > ALTO_PANTALLA - TAMANO_CASILLA):
+            return False
+
+        esquinas = [
+            
+        ]
+
+
 
