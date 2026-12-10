@@ -10,6 +10,8 @@ from constantes import (
     SPRITE_CHEF2_DER,
     SPRITE_CHEF2_IZQ,
     VELOCIDAD_CHEF,
+    ALTO_MARCADOR,
+    TAMANO_CASILLA,
 )
 
 
@@ -120,6 +122,25 @@ class Chef:
                 self.x -= VELOCIDAD_CHEF
             elif self.__direccion == "derecha":
                 self.x += VELOCIDAD_CHEF
+
+
+    def obtener_casilla_frontal(self) -> tuple:
+        centro_x = self.x + TAMANO_CASILLA // 2
+        centro_y = self.y + TAMANO_CASILLA // 2
+
+        columna = centro_x // TAMANO_CASILLA
+        fila = (centro_y - ALTO_MARCADOR) // TAMANO_CASILLA
+
+        if self.direccion == "arriba":
+            fila -= 1
+        elif self.direccion == "abajo":
+            fila += 1
+        elif self.direccion == "izquierda":
+            columna -= 1
+        elif self.direccion == "derecha":
+            columna += 1
+
+     return (fila, columna)
          
         
         
@@ -130,12 +151,4 @@ class Chef:
         
         
         
-        """Actualiza la orientacion del chef y lo desplaza si no hay obstaculo."""
-        # 1. Guarda la nueva direccion usando la propiedad (self.direccion = ...)
-        #    para que pase por tu setter y compruebe que es valida.
-
-        # 2. Actualiza self.sprite buscando la nueva direccion en tu diccionario self.__sprites.
-
-        # 3. Si puede_avanzar es True, suma o resta VELOCIDAD_CHEF a self.x o self.y
-        #    segun si direccion es "arriba", "abajo", "izquierda" o "derecha".
-        #    (Recuerda: en pantalla, subir resta en Y y bajar suma en Y).
+       
