@@ -2,6 +2,8 @@
 
 import pyxel
 
+from plato import Plato
+
 from constantes import (
     ALTO_MARCADOR,
     BASURA,
@@ -117,3 +119,24 @@ class Estacion:
         y = ALTO_MARCADOR + self.__fila * TAMANO_CASILLA
         pyxel.blt(x, y, *self.__sprite)
     
+    def procesar_plato(self, plato: Plato) -> bool:
+        if not isinstance(plato, Plato):
+            raise TypeError("Se esperaba un objeto de tipo Plato.")
+
+        if self.objeto is not None or plato.esta_vacio or plato.preparacion is not None:
+            return False
+
+        if self.tipo == TABLA:
+            ingredientes_tabla = plato.ingredientes
+            for ingrediente in ingredientes_tabla:
+                ingrediente.cortar()
+            self.objeto = ingredientes_tabla
+            plato.vaciar()
+            return True
+
+        if self.tipo in (BATIDORA, SARTEN):
+            self.objeto = plato.validar_receta(self.tipo)
+            plato.vaciar()
+            return True
+
+        return False

@@ -1,13 +1,22 @@
 import pyxel
 
 from constantes import (
+    BATIDORA,
+    SARTEN,
     SPRITE_GAZPACHO,
     SPRITE_HUEVOS_ROTOS,
     SPRITE_PLATO_SUCIO,
     SPRITE_PLATO_VACIO,
     SPRITE_TORTILLA,
 )
-from ingrediente import Ingrediente
+from ingredientes import (
+    CEBOLLA,
+    CHORIZO,
+    HUEVO,
+    Ingrediente,
+    PATATA,
+    TOMATE,
+)
 
 GAZPACHO = "gazpacho"
 TORTILLA = "tortilla"
@@ -95,3 +104,24 @@ class Plato:
         pyxel.blt(x, y, *self.__sprite, 0)
         if self.__preparacion is None and len(self.__ingredientes) > 0:
             self.__ingredientes[-1].dibujar(x, y)
+
+    def validar_receta(self, aparato: str) -> str:
+        nombres = []
+        todo_cortado = True
+
+        for ingrediente in self.__ingredientes:
+            if ingrediente:
+                todo_cortado = False
+            nombres.append(ingrediente.tipo)
+        if not todo_cortado:
+            return MEZCLA_FALLIDA
+
+        nombres_ordenados = sorted(nombres)
+
+        if aparato == BATIDORA and nombres_ordenados == sorted([TOMATE, CEBOLLA]):
+            return GAZPACHO
+        elif aparato == SARTEN and nombres_ordenados == sorted([PATATA, CEBOLLA, HUEVO]):
+            return TORTILLA
+        elif aparato == SARTEN and nombres_ordenados == sorted([PATATA, HUEVO, CHORIZO]):
+            return HUEVOS_ROTOS
+        return MEZCLA_FALLIDA
