@@ -1,6 +1,8 @@
 """Modulo que define la clase Tablero para gestionar la logica y el dibujado de Service Rush."""
 import pyxel
 
+from pedidos import ANCHO_COMANDA, LISTA_RECETAS, Pedido
+
 from constantes import(
 ANCHO_PANTALLA,
     ALTO_PANTALLA,
@@ -172,7 +174,37 @@ class Tablero:
             if MAPA_COCINA[fila][columna] != SUELO:
                 return False
         return True
-    
+
+    def __dibujar_marcador(self):
+        pyxel.rect(0, 0, ANCHO_PANTALLA, ALTO_MARCADOR, 1)
+        segundos = self.__tiempo_restante // FPS
+        minutos = segundos // 60
+        resto_segundos = segundos % 60
+        pyxel.text(4, 4, f"PTS:{self.__puntuacion}", 7)
+        pyxel.text(4, 14, f"FALLOS:{self.__fallos}", 8)
+        pyxel.text(4, 24, f"{minutos:02d}:{resto_segundos:02d}", 10)
+
+        x_comanda = 64
+        for pedido in self.__pedidos:
+            pedido.dibujar(x_comanda, 4)
+            x_comanda += ANCHO_COMANDA + 4
+
+    def __buscar_estacion(self, fila: int, columna: int):
+        for estacion in self.__estaciones:
+            if estacion.fila == fila and estacion.columna == columna:
+                return estacion
+        return None
+
+    def update(self):
+        self.__actualizar_movimiento()
+        self.__actualizar_acciones()
+
+    def __actualizar_acciones(self):
+        if pyxel.btnp(pyxel.KEY_LSHIFT):
+            self.__interactuar(self.__chef1)
+
+        if pyxel.btnp(pyxel.KEY_RSHIFT):
+            self.__interactuar(self.__chef2)
 
 
 
