@@ -123,7 +123,7 @@ class Estacion:
         if not isinstance(plato, Plato):
             raise TypeError("Se esperaba un objeto de tipo Plato.")
 
-        if self.objeto is not None or plato.esta_vacio or plato.preparacion is not None:
+        if self.objeto is not None or plato.vacio or plato.preparacion is not None:
             return False
 
         if self.tipo == TABLA:
@@ -140,3 +140,21 @@ class Estacion:
             return True
 
         return False
+
+    def recoger_en_plato(self, plato: Plato) -> bool:
+        if not isinstance(plato, Plato):
+            raise TypeError("Se esperaba un objeto de tipo Plato.")
+
+        if self.tipo not in (TABLA, BATIDORA, SARTEN):
+            return False
+        if self.objeto is None or not plato.vacio:
+            return False
+
+        if self.tipo == TABLA:
+            for ingrediente in self.objeto:
+                plato.agregar_ingrediente(ingrediente)
+        elif self.tipo in (BATIDORA, SARTEN):
+            plato.agregar_preparacion(self.objeto)
+       
+        self.objeto = None
+        return True

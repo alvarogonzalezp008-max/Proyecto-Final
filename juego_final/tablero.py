@@ -1,5 +1,8 @@
 """Modulo que define la clase Tablero para gestionar la logica y el dibujado de Service Rush."""
+import chef
 import pyxel
+
+from pedidos import ANCHO_COMANDA, LISTA_RECETAS, Pedido
 
 from constantes import(
 ANCHO_PANTALLA,
@@ -22,12 +25,26 @@ ANCHO_PANTALLA,
     SPRITE_SUELO_2,
     MAPA_COCINA,
     VELOCIDAD_CHEF,
+    BASURA,
+    BATIDORA,
+    CAJON_CEBOLLA,
+    CAJON_CHORIZO,
+    CAJON_HUEVO,
+    CAJON_PATATA,
+    CAJON_TOMATE,
+    ENCIMERA,
+    ENTREGA,
+    PASO,
+    PLATOS,
+    SARTEN,
+    TABLA,
     
     )
 
 from chef import Chef
 from estacion import Estacion
-
+from ingredientes import CEBOLLA, CHORIZO, HUEVO, Ingrediente, PATATA, TOMATE
+from plato import Plato
 class Tablero:
     """ Gestiona el motor Pyxel, el escenario, los dos chefs, los pedidos y el relor."""
     def __init__(self):
@@ -173,23 +190,71 @@ class Tablero:
             if MAPA_COCINA[fila][columna] != SUELO:
                 return False
         return True
-    from plato import Plato
-    from ingredientes import Ingrediente
 
     def __actualizar_acciones(self):
         if pyxel.btnp(pyxel.KEY_LSHIFT):
             self.__procesar_accion(self.__chef1)
         if pyxel.btnp(pyxel.KEY_RSHIFT):
             self.__procesar_accion(self.__chef2)
-    
-    def __buscar_estacion(self):
+
+    def __buscar_estacion(self, fila : int, columna : int):
         for estacion in self.__estaciones:
             if estacion.fila == fila and estacion.columna == columna:
                 return estacion
         return None
     
 
+    def __procesar_accion(self, chef):
+        fila, columna = chef.obtener_casilla_frontal()
+        estacion = self.__buscar_estacion(fila, columna)
 
+        if estacion is None:
+            return
+        if chef.objeto is None:
+            self.__accion_manos_vacias(chef, estacion)
+        else:
+            self.__accion_con_plato(chef, estacion)
+
+    def __accion_manos_vacias(self, chef, estacion):
+        if estacion.tipo == PLATOS and chef.numero == 2:
+            chef.objeto = Plato()
+        elif isinstance(estacion.objeto, Plato):
+            chef.objeto = estacion.objeto
+            estacion.objeto = None
+
+    def __accion_con_plato(self, chef, estacion):
+        """Gestiona la accion cuando el chef lleva un plato en las manos."""
+        plato = chef.objeto
+        cajones = {
+            CAJON_CEBOLLA: "cebolla",
+            CAJON_HUEVO: "huevo",
+            CAJON_CHORIZO: "chorizo",
+            CAJON_TOMATE: "tomate",
+            CAJON_PATATA: "patata",
+        }
+        if estacion.tipo in cajones:
+            plato.anadir_ingredientes(Ingrediente(cajones[estacion.tipo]))
+        elif estacion.tipo in (TABLA, BATIDORA, SARTEN):  # noqa: SIM102
+            if estacion.objeto is None and not plato.esta_vacio:
+                estacion.procesar_plato(plato)
+            elif estacion.objeto is not None and plato.esta_vacio and plato.preparacion is None:
+                if estacion == TABLA:
+                    for ingr in estacion.objeto:
+                        plato.anadir_ingredientes(ingr)
+                else:
+                    plato.preparacion = estacion.objeto
+                estacion.objeto = None
+        elif estacion.tipo in (ENCIMERA, PASO):
+            if estacion.objeto is None:
+                estacion.objeto = plato
+                chef.objeto = None
+            elif isinstance(estacion.objeto, plato) and not plato.esta_vacio:
+                for ingr in plato.ingredientes:
+                    estacion.objeto.anadir_ingrediente(ingr)
+                plato.vaciar()
+
+        
+    
 
 
 
