@@ -77,6 +77,7 @@ class Tablero:
 
     def update(self):
         self.__actualizar_movimiento()
+        self.__actualizar_acciones()
 
     def draw(self):
         pyxel.cls(0)
@@ -172,7 +173,23 @@ class Tablero:
             if MAPA_COCINA[fila][columna] != SUELO:
                 return False
         return True
+    from plato import Plato
+    from ingredientes import Ingrediente
+
+    def __actualizar_acciones(self):
+        if pyxel.btnp(pyxel.KEY_LSHIFT):
+            self.__procesar_accion(self.__chef1)
+        if pyxel.btnp(pyxel.KEY_RSHIFT):
+            self.__procesar_accion(self.__chef2)
     
+    def __buscar_estacion(self):
+        for estacion in self.__estaciones:
+            if estacion.fila == fila and estacion.columna == columna:
+                return estacion
+        return None
+    
+
+
 
 
 
