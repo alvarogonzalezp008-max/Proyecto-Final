@@ -233,14 +233,14 @@ class Tablero:
             CAJON_PATATA: "patata",
         }
         if estacion.tipo in cajones:
-            plato.anadir_ingredientes(Ingrediente(cajones[estacion.tipo]))
+            plato.anadir_ingrediente(Ingrediente(cajones[estacion.tipo]))
         elif estacion.tipo in (TABLA, BATIDORA, SARTEN):  # noqa: SIM102
             if estacion.objeto is None and not plato.esta_vacio:
                 estacion.procesar_plato(plato)
             elif estacion.objeto is not None and plato.esta_vacio and plato.preparacion is None:
-                if estacion == TABLA:
+                if estacion.tipo == TABLA:
                     for ingr in estacion.objeto:
-                        plato.anadir_ingredientes(ingr)
+                        plato.anadir_ingrediente(ingr)
                 else:
                     plato.preparacion = estacion.objeto
                 estacion.objeto = None
