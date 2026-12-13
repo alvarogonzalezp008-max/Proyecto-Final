@@ -1,4 +1,5 @@
 """Modulo que define la clase Tablero para gestionar la logica y el dibujado de Service Rush."""
+import chef
 import pyxel
 
 from pedidos import ANCHO_COMANDA, LISTA_RECETAS, Pedido
@@ -24,12 +25,26 @@ ANCHO_PANTALLA,
     SPRITE_SUELO_2,
     MAPA_COCINA,
     VELOCIDAD_CHEF,
+    BASURA,
+    BATIDORA,
+    CAJON_CEBOLLA,
+    CAJON_CHORIZO,
+    CAJON_HUEVO,
+    CAJON_PATATA,
+    CAJON_TOMATE,
+    ENCIMERA,
+    ENTREGA,
+    PASO,
+    PLATOS,
+    SARTEN,
+    TABLA,
     
     )
 
 from chef import Chef
 from estacion import Estacion
-
+from ingredientes import CEBOLLA, CHORIZO, HUEVO, Ingrediente, PATATA, TOMATE
+from plato import Plato
 class Tablero:
     """ Gestiona el motor Pyxel, el escenario, los dos chefs, los pedidos y el relor."""
     def __init__(self):
@@ -206,5 +221,102 @@ class Tablero:
         if pyxel.btnp(pyxel.KEY_RSHIFT):
             self.__interactuar(self.__chef2)
 
+    def __interactuar(self, chef: Chef):
+        """Gestiona la accion del chef sobre la estacion que tiene delante."""
+        fila, columna = chef.___()
+        estacion = self.__buscar_estacion(fila, columna)
 
+        # Si mira al suelo o fuera del mapa, no hace nada
+        if estacion is None:
+            return
 
+        cajones = {
+            CAJON_CEBOLLA: CEBOLLA,
+            CAJON_HUEVO: HUEVO,
+            CAJON_CHORIZO: CHORIZO,
+            CAJON_TOMATE: TOMATE,
+            CAJON_PATATA: PATATA,
+        }
+
+        def __interactuar(self, chef: Chef):
+            fila, columna = chef.obtener_casilla_frontal()
+            estacion = self.__buscar_estacion(fila, columna)
+
+            # Si mira al suelo o fuera del mapa, no hace nada
+            if estacion is None:
+             return
+
+            cajones = {
+                CAJON_CEBOLLA: CEBOLLA,
+                CAJON_HUEVO: HUEVO,
+                CAJON_CHORIZO: CHORIZO,
+                CAJON_TOMATE: TOMATE,
+                CAJON_PATATA: PATATA,
+            }
+
+            # 1. Cajones de ingredientes
+            if estacion.tipo in cajones:
+                ingrediente = Ingrediente(cajones[estacion.tipo])
+                if chef.objeto is None:
+                    chef.objeto = ingrediente
+                elif isinstance(chef.objeto, Plato) and chef.objeto.preparacion is None:
+                    chef.objeto.agregar_ingrediente(ingrediente)
+
+             # 2. Pila de platos
+            elif estacion.tipo == PLATOS:
+                if chef.objeto is None:
+                    chef.objeto = Plato()
+
+            # 3. Basura
+            elif estacion.tipo == BASURA:
+                if isinstance(chef.objeto, Plato):
+                    chef.objeto.vaciar()
+                elif chef.objeto is not None:
+                    chef.objeto = None
+
+             # 4. Encimera y Paso (funcionan igual: dejar, coger o echar ingrediente al plato)
+            elif estacion.tipo in (ENCIMERA, PASO):
+                if chef.objeto is not None and estacion.objeto is None:
+                    estacion.objeto = chef.objeto
+                    chef.objeto = None
+                elif chef.objeto is None and estacion.objeto is not None:
+                    chef.objeto = estacion.objeto
+                    estacion.objeto = None
+                elif isinstance(estacion.objeto, Plato) and isinstance(chef.objeto, Ingrediente):
+                    if estacion.objeto.preparacion is None:
+                        estacion.objeto.agregar_ingrediente(chef.objeto)
+                        chef.objeto = None
+
+            # 5. Tabla, Batidora y Sarten (usan tus metodos del Sprint 3)
+            elif estacion.tipo in (TABLA, BATIDORA, SARTEN):
+                if isinstance(chef.objeto, Plato):
+                    if chef.objeto.vacio:
+                        estacion.recoger_en_plato(chef.objeto)
+                    else:
+                        estacion.procesar_plato(chef.objeto)
+
+             # 6. Ventanilla de entrega
+            elif estacion.tipo == ENTREGA:
+                self.__entregar_plato(chef)
+
+        def __entregar_plato(self, chef: Chef):
+            if not isinstance(chef.objeto, Plato) or chef.objeto.preparacion is None:
+                return
+
+            # Buscamos en self.__pedidos si alguno coincide con el plato (sin usar break)
+            entregado = False
+            i = 0
+            while i < len(self.__pedidos) and not entregado:
+                pedido = self.__pedidos[i]
+                if pedido.coincide_con(chef.objeto):
+                    self.__puntuacion += pedido.puntos
+                    self.__pedidos.pop(i)
+                    entregado = True
+                i += 1
+
+            # Si el plato estaba fallido o nadie lo habia pedido, cuenta como fallo
+            if not entregado:
+                self.__fallos += 1
+
+            # El plato se entrega y el chef vuelve a tener las manos libres
+            chef.objeto = None
