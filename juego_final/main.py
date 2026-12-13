@@ -8,7 +8,7 @@ the init will initialize the game and will run the game.
 """
 
 
-from tablero import Board
+from tablero import Tablero
 
-# Creating the board object will also initialize pyxel
-board = Board(192, 176)
+juego = Tablero()
+juego.iniciar()

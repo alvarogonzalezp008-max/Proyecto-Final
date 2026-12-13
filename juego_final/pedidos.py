@@ -16,7 +16,7 @@ from constantes import(FPS,
     TIEMPO_TORTILLA,
 )
 
-from ingrediente import CEBOLLA, CHORIZO, HUEVO, PATATA, TOMATE
+from ingredientes import CEBOLLA, CHORIZO, HUEVO, PATATA, TOMATE
 from plato import GAZPACHO, HUEVOS_ROTOS, TORTILLA, Plato
 
 RECETAS_DISPONIBLES = {

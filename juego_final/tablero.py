@@ -1,7 +1,9 @@
 """Modulo que define la clase Tablero para gestionar la logica y el dibujado de Service Rush."""
 import chef
 import pyxel
+import random
 
+from pedidos import Pedido
 from pedidos import ANCHO_COMANDA, LISTA_RECETAS, Pedido
 
 from constantes import(
@@ -38,7 +40,11 @@ ANCHO_PANTALLA,
     PLATOS,
     SARTEN,
     TABLA,
-    
+    PEDIDOS_NIVEL_INICIAL,
+    RETARDO_PRIMER_PEDIDO,
+    MAX_PEDIDOS_ACTIVOS,
+    MAX_FALLOS,
+    DURACION_SERVICIO,
     )
 
 from chef import Chef
@@ -79,6 +85,12 @@ class Tablero:
         self.__tiempo_restante = DURACION_SERVICIO * FPS
         self.__pedidos = []
 
+        self.__nivel = 1
+        self.__pedidos_totales = PEDIDOS_NIVEL_INICIAL
+        self.__pedidos_generados = 0
+        self.__espera_pedido = RETARDO_PRIMER_PEDIDO * FPS
+        self.__game_over = False
+
     def __crear_estaciones(self) -> list:
         """Recorre MAPA_COCINA e instancia una Estacion por cada casilla fija."""
         estaciones = []
@@ -93,8 +105,43 @@ class Tablero:
         pyxel.run(self.update, self.draw)
 
     def update(self):
+        """Actualiza movimiento, acciones, pedidos y estado del servicio."""
+        if self.__game_over:
+            return
         self.__actualizar_movimiento()
         self.__actualizar_acciones()
+        self.__actualizar_pedidos()
+        self.__actualizar_partida()
+
+    def __actualizar_pedidos(self):
+        """Genera nuevos pedidos de forma uniforme y comprueba caducidades."""
+        if len(self.__pedidos) < MAX_PEDIDOS_ACTIVOS and self.__pedidos_generados < self.__pedidos_totales:
+            self.__espera_pedido -= 1
+            if self.__espera_pedido <= 0:
+                receta = random.choice(["gazpacho", "tortilla", "huevos_rotos"])
+                self.__pedidos.append(Pedido(receta))
+                self.__pedidos_generados += 1
+                self.__espera_pedido = (DURACION_SERVICIO * FPS) // self.__pedidos_totales
+
+            for pedido in list(self.__pedidos):
+                pedido.actualizar()
+                if pedido.ha_caducado():
+                    self.__pedidos.remove(pedido)
+                    self.__fallos += 1
+                    self.__puntuacion = max(0, self.__puntuacion - pedido.penalizacion)
+
+    def __actualizar_partida(self):
+        """Controla el reloj del servicio, el fin por fallos y el cambio de nivel."""
+        self.__tiempo_restante -= 1
+        if self.__fallos >= MAX_FALLOS:
+            self.__game_over = True
+        elif self.__tiempo_restante <= 0:
+            self.__nivel += 1
+            self.__pedidos_totales += 1
+            self.__pedidos= []
+            self.__pedidos_generados = 0
+            self.__espera_pedido = RETARDO_PRIMER_PEDIDO * FPS
+            self.__tiempo_restante = DURACION_SERVICIO * FPS
 
     def draw(self):
         pyxel.cls(0)
@@ -105,6 +152,15 @@ class Tablero:
             estacion.dibujar()
         self.__chef1.dibujar()
         self.__chef2.dibujar()
+        if self.__game_over:
+            self.__dibujar_game_over()
+
+    def __dibujar_game_over(self):
+        pyxel.rect(36, 66, 120, 44, 0)
+        pyxel.rectb(36, 66, 120, 44, 8)
+        pyxel.text(78, 74, "GAME OVER", 8)
+        pyxel.text(72, 86, f"PUNTOS: {self.__puntuacion}", 7)
+        pyxel.text(78, 98, f"NIVEL: {self.__nivel}", 10)
 
 
     def __dibujar_suelo(self):
@@ -126,6 +182,10 @@ class Tablero:
         pyxel.text(4, 4, f"PTS:{self.__puntuacion}", 7)
         pyxel.text(4,14, f"FALLOS:{self.__fallos}", 8)
         pyxel.text(4,24, f"{minutos:02d}:{resto_segundos:02d}", 10)
+
+        for i, pedido in enumerate(self.__pedidos):
+            pedido.dibujar(54 + i * 45, 2)
+
 
     def __actualizar_movimiento(self):
         """Lee el teclado para ambos chefs y gestiona sus movimientos"""
@@ -248,10 +308,27 @@ class Tablero:
             if estacion.objeto is None:
                 estacion.objeto = plato
                 chef.objeto = None
-            elif isinstance(estacion.objeto, plato) and not plato.esta_vacio:
+            elif isinstance(estacion.objeto, Plato) and not plato.esta_vacio:
                 for ingr in plato.ingredientes:
                     estacion.objeto.anadir_ingrediente(ingr)
                 plato.vaciar()
+        elif estacion.tipo == BASURA:
+            plato.vaciar()
+        elif estacion.tipo == ENTREGA:  # noqa: SIM102
+            if plato.preparacion is not None or not plato.esta_vacio:
+                self.__entregar_plato(chef, plato)
+
+    def __entregar_plato(self, chef, plato):
+        """Valida si el plato entregado coincide con alguna comanda activa."""
+        for pedido in self.__pedidos:
+            if pedido.coincide_con(plato):
+                self.__puntuacion += pedido.puntos
+                self.__pedidos.remove(pedido)
+                chef.objeto = None
+                return
+        self.__fallos += 1
+        chef.objeto = None
+
 
         
     

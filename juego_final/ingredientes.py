@@ -1,7 +1,7 @@
 import pyxel
 
 from constantes import (
-    SPRITE_CEBOLA_CORTADA,
+    SPRITE_CEBOLLA_CORTADA,
     SPRITE_CEBOLLA,
     SPRITE_CHORIZO,
     SPRITE_CHORIZO_CORTADO,
@@ -39,7 +39,7 @@ class Ingrediente:
         sprites_cortados = {
             TOMATE: SPRITE_TOMATE_CORTADO,
             PATATA: SPRITE_PATATA_CORTADA,
-            CEBOLLA: SPRITE_CEBOLA_CORTADA,
+            CEBOLLA: SPRITE_CEBOLLA_CORTADA,
             CHORIZO: SPRITE_CHORIZO_CORTADO,
         }
         if self.__cortado and self.__tipo in sprites_cortados:

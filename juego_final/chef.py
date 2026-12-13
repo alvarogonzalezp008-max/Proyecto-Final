@@ -140,15 +140,4 @@ class Chef:
         elif self.direccion == "derecha":
             columna += 1
 
-     return (fila, columna)
-         
-        
-        
-        
-        
-        
-        
-        
-        
-        
-       
+        return (fila, columna)
