@@ -108,7 +108,8 @@ class Chef:
 
     def dibujar(self):
         pyxel.blt(self.__x, self.__y, *self.__sprite, 0)
-
+        if self.__objeto is not None:
+            self.__objeto.dibujar(self.__x, self.__y - 6)
 
     def mover(self, direccion: str, puede_avanzar: bool = True):
         self.direccion = direccion

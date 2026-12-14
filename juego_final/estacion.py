@@ -118,6 +118,8 @@ class Estacion:
         x = self.__columna * TAMANO_CASILLA
         y = ALTO_MARCADOR + self.__fila * TAMANO_CASILLA
         pyxel.blt(x, y, *self.__sprite)
+        if self.__objeto is not None:
+            self.__objeto.dibujar(x, y - 4)
     
     def procesar_plato(self, plato: Plato) -> bool:
         if not isinstance(plato, Plato):
@@ -155,6 +157,6 @@ class Estacion:
                 plato.agregar_ingrediente(ingrediente)
         elif self.tipo in (BATIDORA, SARTEN):
             plato.agregar_preparacion(self.objeto)
-       
+
         self.objeto = None
         return True
