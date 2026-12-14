@@ -110,7 +110,7 @@ class Plato:
         todo_cortado = True
 
         for ingrediente in self.__ingredientes:
-            if ingrediente:
+            if ingrediente.necesita_corte:
                 todo_cortado = False
             nombres.append(ingrediente.tipo)
         if not todo_cortado:

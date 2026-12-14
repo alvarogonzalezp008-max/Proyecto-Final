@@ -119,13 +119,17 @@ class Estacion:
         y = ALTO_MARCADOR + self.__fila * TAMANO_CASILLA
         pyxel.blt(x, y, *self.__sprite)
         if self.__objeto is not None:
-            self.__objeto.dibujar(x, y - 4)
+            if isinstance(self.__objeto, list):
+                for ingrediente in self.__objeto:
+                    ingrediente.dibujar(x, y - 4)
+            elif not isinstance(self.__objeto, str):
+                self.__objeto.dibujar(x, y - 4)
     
     def procesar_plato(self, plato: Plato) -> bool:
         if not isinstance(plato, Plato):
             raise TypeError("Se esperaba un objeto de tipo Plato.")
 
-        if self.objeto is not None or plato.vacio or plato.preparacion is not None:
+        if self.objeto is not None or plato.esta_vacio or plato.preparacion is not None:
             return False
 
         if self.tipo == TABLA:
@@ -149,7 +153,7 @@ class Estacion:
 
         if self.tipo not in (TABLA, BATIDORA, SARTEN):
             return False
-        if self.objeto is None or not plato.vacio:
+        if self.objeto is None or not plato.esta_vacio:
             return False
 
         if self.tipo == TABLA:
